@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adivina el número</title>
+        <style>
+            body {
+                font-family:'Courier New', Courier, monospace;
+                max-width: 24rem;
+                margin: 3rem auto;
+                padding: 0 1rem;
+                text-align: center;
+            }
+            
+            input {
+                font-size: 1.2rem;
+                width: 6rem;
+                padding: 0.4rem;
+                text-align: center;
+            }
+
+            button {
+                font-size: 1rem;
+                padding: 0.5rem 1rem;
+                cursor: pointer; 
+            }
+            
+            #mensaje {
+                font-weight: bold;
+                min-height: 1.5rem;
+                margin-top: 1rem; 
+            }
+
+        </style>
+</head>
+
+
+<body>
+    <h1>Adivina el número</h1>
+    <p>Estoy pensando en un número del 1 al 100</p>
+    <input type="number" id="intento" min="1" max="100">
+    <button id="probar">Probar</button>
+    <p id="mensaje"></p> <!--párrafo vacío donde JS escribirá las pistas-->
+    <p>Intentos:<span id="intentos">0</span></p>
+    <button id="reiniciar" hidden>Jugar otra vez</button>
+
+        <script>
+            let numeroSecreto = Math.floor(Math.random()*100)+1;
+            let intentos = 0;
+
+            /*Vincula JS con HTML*/
+            const campo = document.getElementById("intento");
+            const botonProbar = document.getElementById("probar");
+            const mensaje = document.getElementById("mensaje");
+            const contador = document.getElementById("intentos");
+            const botonReiniciar = document.getElementById("reiniciar");
+            
+            /*Instrucciones*/
+            function probar (){
+                /*LEER EL NÚMERO DEL USUARIO. En el input el usuario escribe el nº (campo.value) pero se guarda como texto, so number() lo convierte a nº y const numero lo guarda*/
+                const numero = Number(campo.value);
+
+                /*VALIDAR. En caso de que el campo esté vacío o el usuario coloque un número fuera del rango 1 y 100, devuelve ese mensaje*/
+                if (campo.value === "" || numero < 1 || numero > 100) {
+                mensaje.textContent = "Escribe un número del 1 al 100.";
+                return; /*hace que se salga de la función en el momento-no se ejecuta*/
+                }
+
+                /*CONTAR EL INTENTO indicar al usuario cuántos intentos lleva-span cambia solo el nº de intentos*/
+                intentos++;
+                contador.textContent = intentos;
+
+                /*COMPARA numeroSecreto del ordenador con lo que coloca el usuario y contemplar 3 posibilidades: correcto, más alto, más bajo*/
+                if (numero === numeroSecreto) {
+                    mensaje.textContent = "¡Correcto! Lo has adivinado en " + intentos + " intentos.";
+                    botonProbar.disabled = true;
+                    botonReiniciar.hidden = false;
+                } else if (numero < numeroSecreto) {
+                    mensaje.textContent = "Más alto";
+                } else {
+                    mensaje.textContent = "Más bajo";
+                }
+
+                /*PREPARA EL SIGUIENTE INTENTO. Vacía el campo para comenzar de nuevo y coloca el cursor dentro de él (campo.focus*/
+                campo.value = "";
+                campo.focus();        
+            }
+
+            /*REINICIAR PARA EMPEZAR DE NUEVO (CON VALORES POR DEFECTO) SIN REFRESCAR*/
+            function reiniciar() {
+                numeroSecreto = Math.floor(Math.random() * 100) + 1; /*Sin usar let pq esta variable ya existe desde el ppio de SCRIPT*/
+                intentos = 0; /*Sin let, = que antes*/
+                contador.textContent = 0;
+                mensaje.textContent = "";
+                
+                
+                campo.value = "";
+                campo.focus();
+            }
+            
+            /*EVENTOS*/
+            botonProbar.addEventListener("click", probar);
+            botonReiniciar.addEventListener("click", reiniciar);
+                
+        </script>
+            
+</body>
+</html>
+
